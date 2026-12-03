@@ -3,7 +3,7 @@
 Final project · Malikov Azimek · Group CSC25 · Ala-Too International University
 
 ## Project Description
-A responsive web app that finds movies through the real TMDB API. Design follows the "Search Movies Page Design" Figma reference (dark navy-to-black theme, pill search bar, poster cards with rating badges).
+A responsive web app that finds movies through the real TMDB API. Design follows the "Search Movies Page Design" [Figma reference](https://www.figma.com/community/file/1582357392964488907/search-movies-page-design) (dark navy-to-black theme, pill search bar, poster cards with rating badges).
 
 ## Main Features
 Movie search with debounce · popular movies on Home · movie details modal (loaded from the API) · genre filter · favorites saved in localStorage with a counter · loading, empty ("No Movies Found") and error states with retry · placeholders for missing posters.
@@ -46,10 +46,17 @@ Typing in the search box restarts a 450 ms timer (debounce). When typing stops, 
 `favorites.js` stores a small list of movie objects under the key `movie-search-favorites`. The heart button adds or removes a movie; the list survives page reloads.
 
 ## Screenshots
-_To be added after deployment._
+![Desktop](screenshots/desktop.png)
+
+![Mobile](screenshots/mobile.png)
 
 ## Deployment Information
-_To be added after publishing._
+Hosted on GitHub Pages: https://azmsgit.github.io/movie-search-app/
+Repository: https://github.com/AZMSGIT/movie-search-app
+
+How to publish: push the project to GitHub, then Settings -> Pages -> deploy from the branch root. Every `git push` updates the site after 1-2 minutes.
+
+Note: the TMDB v3 key in `config.js` is a public client key. Anyone can see it in the browser, so it is not a secret.
 
 ## Author
 Malikov Azimek, group CSC25, Ala-Too International University.
