@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search Movies</title>
+<link rel="icon" href="assets/ala-too-seal.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="hero">
+  <nav class="tabs" aria-label="Main">
+    <button class="tab active" id="tab-home">Home</button>
+    <button class="tab" id="tab-fav">Favorites <span class="count" id="fav-count">0</span></button>
+  </nav>
+  <h1>Search Movies</h1>
+  <p class="sub">Discover your next favorite movie from thousands of titles</p>
+  <div class="search" id="search-box">
+    <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="text" placeholder="Search for movies..." autocomplete="off" aria-label="Search for movies">
+    <button class="icon-btn" id="clear" hidden aria-label="Clear search"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <button class="icon-btn" id="filter-btn" aria-label="Filter by genre" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V20l-4-2v-5.5z"/></svg></button>
+  </div>
+  <div class="genres" id="genres" hidden></div>
+  <p class="hint" id="hint" role="status"></p>
+</header>
+<main class="content">
+  <h2 id="title"></h2>
+  <div id="status"></div>
+  <section class="grid" id="grid"></section>
+</main>
+<footer><img src="assets/ala-too-seal.png" alt="Ala-Too International University seal"><span>Malikov Azimek · CSC25 · Ala-Too International University<br>Data and images by TMDB. This product is not endorsed or certified by TMDB.</span></footer>
+<div class="modal" id="modal" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="m-title"><button class="icon-btn close" id="m-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="m-body"></div></div></div>
+<script src="config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/favorites.js"></script>
+<script src="js/script.js"></script>
+</body>
+</html>
