@@ -22,7 +22,10 @@
     <button class="icon-btn" id="clear" hidden aria-label="Clear search"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     <button class="icon-btn" id="filter-btn" aria-label="Filter by genre" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V20l-4-2v-5.5z"/></svg></button>
   </div>
-  <div class="genres" id="genres" hidden></div>
+  <div class="filters" id="filters" hidden>
+    <div class="year-row"><label for="year">Release year</label><select id="year"><option value="">All years</option></select></div>
+    <div class="genres" id="genres"></div>
+  </div>
   <p class="hint" id="hint" role="status"></p>
 </header>
 <main class="content">

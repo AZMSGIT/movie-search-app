@@ -21,7 +21,7 @@ Data and images come from [The Movie Database](https://www.themoviedb.org/) ([do
 | Popular | `GET /movie/popular` |
 | Details | `GET /movie/{movie_id}` |
 | Genres | `GET /genre/movie/list` |
-| Genre browsing (extra) | `GET /discover/movie?with_genres=` |
+| Genre / year browsing (extra) | `GET /discover/movie?with_genres=&primary_release_year=` |
 
 ## Project Structure
 ```

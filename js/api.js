@@ -14,10 +14,11 @@ async function tmdb(path, params = {}) {
 }
 
 const api = {
-  search: (query, page = 1) => tmdb("/search/movie", { query, include_adult: false, page }), // GET /search/movie
+  search: (query, page = 1, year = "") => tmdb("/search/movie", { query, include_adult: false, page, ...(year && { year }) }), // GET /search/movie
   popular: (page = 1) => tmdb("/movie/popular", { page }),                                      // GET /movie/popular
   details: (id) => tmdb(`/movie/${id}`),                                      // GET /movie/{id}
   genres: () => tmdb("/genre/movie/list"),                                    // GET /genre/movie/list
-  byGenre: (id, page = 1) => tmdb("/discover/movie", { with_genres: id, sort_by: "popularity.desc", page }) // popular movies of one genre
+  // Browse by genre and/or release year (popular movies first)
+  discover: (genre, year, page = 1) => tmdb("/discover/movie", { sort_by: "popularity.desc", page, ...(genre && { with_genres: genre }), ...(year && { primary_release_year: year }) }) // popular movies of one genre
 };
 const posterUrl = (path, size = "w500") => (path ? IMG_BASE + size + path : null);

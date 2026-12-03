@@ -1,6 +1,6 @@
 // script.js - user interface logic: events, rendering, state.
 const $ = (s) => document.querySelector(s);
-const state = { view: "home", query: "", genre: "", genres: new Map(), req: 0, page: 1, totalPages: 1 };
+const state = { view: "home", query: "", genre: "", year: "", genres: new Map(), req: 0, page: 1, totalPages: 1 };
 const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>';
 const STAR = '<svg class="star" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg>';
 const SEARCH_ICON = '<svg class="big" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
@@ -55,9 +55,10 @@ function showState(kind, title, text, retry) {
 function showMovies(list, heading, append = false) {
   $("#title").textContent = heading;
   if (state.genre) list = list.filter((m) => (m.genre_ids || []).includes(+state.genre)); // genre filter for search/favorites
+  if (state.year) list = list.filter((m) => (m.release_date || "").startsWith(state.year)); // year filter for favorites
   if (append) return $("#grid").append(...list.map(card)); // "Load more": add cards under the existing ones
   const fav = state.view === "favorites";
-  if (!list.length) return showState("empty", fav ? "No favorites yet" : "No Movies Found", fav ? "Tap the heart on any movie to save it here." : "Try a different title or genre.");
+  if (!list.length) return showState("empty", fav ? "No favorites yet" : "No Movies Found", fav ? "Tap the heart on any movie to save it here." : "Try a different title, genre or year.");
   $("#status").replaceChildren();
   $("#grid").replaceChildren(...list.map(card));
 }
@@ -71,8 +72,8 @@ async function run(more = false) {
   else { state.page = 1; btn.hidden = true; showState("loading"); }
   try {
     let data, heading;
-    if (q) { data = await api.search(q, state.page); heading = `Found ${data.total_results} movies`; }
-    else if (state.genre) { data = await api.byGenre(state.genre, state.page); heading = `${state.genres.get(+state.genre)} movies`; }
+    if (q) { data = await api.search(q, state.page, state.year); heading = `Found ${data.total_results} movies`; }
+    else if (state.genre || state.year) { data = await api.discover(state.genre, state.year, state.page); heading = (state.genre ? `${state.genres.get(+state.genre)} movies` : "Popular movies") + (state.year ? ` from ${state.year}` : ""); }
     else { data = await api.popular(state.page); heading = "Popular movies"; }
     if (id !== state.req) return;
     state.totalPages = Math.min(data.total_pages, 500); // TMDB allows at most 500 pages
@@ -121,10 +122,11 @@ const search = debounce(() => setView("home"), 450); // wait 450 ms after the la
 input.addEventListener("input", () => { state.query = input.value; $("#clear").hidden = !input.value; $("#hint").textContent = ""; search(); });
 input.addEventListener("keydown", (e) => { if (e.key === "Enter" && !input.value.trim()) $("#hint").textContent = "Please type a movie title to search."; });
 $("#clear").onclick = () => { input.value = ""; state.query = ""; $("#clear").hidden = true; input.focus(); setView("home"); };
-$("#filter-btn").onclick = () => { const g = $("#genres"); g.hidden = !g.hidden; $("#filter-btn").setAttribute("aria-expanded", !g.hidden); };
+$("#filter-btn").onclick = () => { const g = $("#filters"); g.hidden = !g.hidden; $("#filter-btn").setAttribute("aria-expanded", !g.hidden); };
 $("#tab-home").onclick = () => setView("home");
 $("#tab-fav").onclick = () => setView("favorites");
 $("#more").onclick = () => run(true);
+$("#year").onchange = (e) => { state.year = e.target.value; run(); };
 $("#m-close").onclick = closeModal;
 $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
@@ -140,6 +142,7 @@ function renderGenres() {
 
 (async function init() {
   updateCount();
+  for (let y = new Date().getFullYear() + 1; y >= 1950; y--) $("#year").append(new Option(y, y)); // year list: next year down to 1950
   if (typeof CONFIG === "undefined" || !CONFIG.TMDB_API_KEY || CONFIG.TMDB_API_KEY.startsWith("PASTE")) return showState("error", "API key missing", "Copy config.example.js to config.js and add your TMDB key.");
   try { (await api.genres()).genres.forEach((g) => state.genres.set(g.id, g.name)); renderGenres(); } catch (e) { /* run() below reports network problems with a retry button */ }
   run();
