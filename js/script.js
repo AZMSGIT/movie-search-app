@@ -1,6 +1,6 @@
 // script.js - user interface logic: events, rendering, state.
 const $ = (s) => document.querySelector(s);
-const state = { view: "home", query: "", genre: "", genres: new Map(), req: 0 };
+const state = { view: "home", query: "", genre: "", genres: new Map(), req: 0, page: 1, totalPages: 1 };
 const HEART = '<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg>';
 const STAR = '<svg class="star" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg>';
 const SEARCH_ICON = '<svg class="big" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
@@ -48,13 +48,14 @@ function showState(kind, title, text, retry) {
   else { const i = el("div"); i.innerHTML = SEARCH_ICON; s.append(i); }
   if (title) s.append(el("h3", "", title));
   if (text) s.append(el("p", "", text));
-  if (retry) { const b = el("button", "btn", "Try again"); b.onclick = run; s.append(b); }
+  if (retry) { const b = el("button", "btn", "Try again"); b.onclick = () => run(); s.append(b); }
   $("#status").replaceChildren(s);
 }
 
-function showMovies(list, heading) {
+function showMovies(list, heading, append = false) {
   $("#title").textContent = heading;
   if (state.genre) list = list.filter((m) => (m.genre_ids || []).includes(+state.genre)); // genre filter for search/favorites
+  if (append) return $("#grid").append(...list.map(card)); // "Load more": add cards under the existing ones
   const fav = state.view === "favorites";
   if (!list.length) return showState("empty", fav ? "No favorites yet" : "No Movies Found", fav ? "Tap the heart on any movie to save it here." : "Try a different title or genre.");
   $("#status").replaceChildren();
@@ -62,19 +63,23 @@ function showMovies(list, heading) {
 }
 
 // Main function: decides which API call to make and shows the result.
-async function run() {
+async function run(more = false) {
   const id = ++state.req; // lets us ignore answers of outdated requests
-  const q = state.query.trim();
-  if (state.view === "favorites") return showMovies(favorites.all(), "Your favorites");
-  showState("loading");
+  const q = state.query.trim(), btn = $("#more");
+  if (state.view === "favorites") { btn.hidden = true; return showMovies(favorites.all(), "Your favorites"); }
+  if (more) { state.page++; btn.disabled = true; btn.textContent = "Loading..."; }
+  else { state.page = 1; btn.hidden = true; showState("loading"); }
   try {
     let data, heading;
-    if (q) { data = await api.search(q); heading = `Found ${data.total_results} movies`; }
-    else if (state.genre) { data = await api.byGenre(state.genre); heading = `${state.genres.get(+state.genre)} movies`; }
-    else { data = await api.popular(); heading = "Popular movies"; }
+    if (q) { data = await api.search(q, state.page); heading = `Found ${data.total_results} movies`; }
+    else if (state.genre) { data = await api.byGenre(state.genre, state.page); heading = `${state.genres.get(+state.genre)} movies`; }
+    else { data = await api.popular(state.page); heading = "Popular movies"; }
     if (id !== state.req) return;
-    showMovies(data.results, heading);
+    state.totalPages = Math.min(data.total_pages, 500); // TMDB allows at most 500 pages
+    showMovies(data.results, heading, more);
+    btn.disabled = false; btn.textContent = "Load more"; btn.hidden = state.page >= state.totalPages;
   } catch (err) {
+    if (more) { state.page--; btn.disabled = false; btn.textContent = "Could not load. Try again"; return; }
     if (id === state.req) showState("error", "Something went wrong", err.message === "Failed to fetch" ? "Check your internet connection." : err.message, true);
   }
 }
@@ -119,6 +124,7 @@ $("#clear").onclick = () => { input.value = ""; state.query = ""; $("#clear").hi
 $("#filter-btn").onclick = () => { const g = $("#genres"); g.hidden = !g.hidden; $("#filter-btn").setAttribute("aria-expanded", !g.hidden); };
 $("#tab-home").onclick = () => setView("home");
 $("#tab-fav").onclick = () => setView("favorites");
+$("#more").onclick = () => run(true);
 $("#m-close").onclick = closeModal;
 $("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });

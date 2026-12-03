@@ -44,6 +44,7 @@ h2{font-size:24px;font-weight:400;margin-bottom:24px}
 .state{display:flex;flex-direction:column;align-items:center;gap:10px;padding:72px 16px;text-align:center}
 .state svg.big{width:64px;height:64px;color:#2e3035}.state h3{font-size:18px;font-weight:400}.state p{font-size:13px;color:var(--muted)}
 .btn{padding:8px 20px;border:1px solid var(--accent);border-radius:999px;font-size:14px}.btn:hover{background:var(--accent)}
+.more-wrap{text-align:center;margin-top:32px}.more-wrap .btn{padding:10px 28px}.btn:disabled{opacity:.5;cursor:default}
 .spinner{width:36px;height:36px;border:3px solid #ffffff22;border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:16px;background:#000000cc}
